@@ -1,0 +1,12 @@
+# Local virtual environment (Render builds its own from requirements.txt)
+venv/
+
+# Python / Jupyter cache files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets (none yet, but never commit them)
+.env
+
+# NOTE: model/phone_price_model.joblib is intentionally NOT ignored - the app needs it.

@@ -1,0 +1,7 @@
+flask==3.1.3
+pandas==3.1.2
+numpy==2.5.5
+joblib==1.6.0
+# Must match the scikit-learn version that saved model/phone_price_model.joblib
+scikit-learn==1.9.1
+gunicorn==27.0.1

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phone Price Predictor (BDT)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>📱 Phone Price Class Predictor</h1>
+      <p class="sub">Enter a phone's specs to see which Bangladeshi price class it belongs to.
+        Model: <span class="tag">{{ model_name }}</span></p>
+    </header>
+
+    {# ---------- Result ---------- #}
+    {% if prediction %}
+    <section class="result level-{{ prediction.id }}">
+      <span>Predicted price class</span>
+      <strong>{{ prediction.name }}</strong>
+      <em>{{ prediction.range }}</em>
+    </section>
+    {% endif %}
+
+    {# ---------- Validation errors ---------- #}
+    {% if errors %}
+    <section class="errors">
+      <b>Please fix these inputs:</b>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    {# ---------- Form: one input per independent variable ---------- #}
+    <form method="POST" id="phone-form">
+      <h2>Brand &amp; chipset</h2>
+      <div class="grid">
+        {% for name, f in cat_fields.items() %}
+        <label>
+          {{ f.label }}
+          <select name="{{ name }}" data-sample="{{ f.sample }}" required>
+            <option value="" disabled {% if not values.get(name) %}selected{% endif %}>Select</option>
+            {% for opt in choices[name] %}
+            <option value="{{ opt }}" {% if values.get(name) == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+      </div>
+
+      <h2>Specifications</h2>
+      <div class="grid">
+        {% for name, f in num_fields.items() %}
+        <label>
+          {{ f.label }}{% if f.unit %} <em>({{ f.unit }})</em>{% endif %}
+          <input type="number" name="{{ name }}" min="{{ clean(f.min) }}" max="{{ clean(f.max) }}"
+                 step="{{ f.step }}" value="{{ values.get(name, '') }}" data-sample="{{ f.sample }}" required>
+          <small>{{ clean(f.min) }} – {{ clean(f.max) }}</small>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="secondary" id="fill-sample">Fill sample phone</button>
+        <button type="button" class="secondary" id="clear">Clear</button>
+        <button type="submit">Predict</button>
+      </div>
+    </form>
+
+    {# ---------- What the classes mean ---------- #}
+    <section class="legend">
+      <h2>Price classes</h2>
+      <ul>
+        {% for n, r in all_classes %}<li><span class="dot level-{{ loop.index0 }}"></span><b>{{ n }}</b> {{ r }}</li>{% endfor %}
+      </ul>
+      <p class="note">Prices are estimates: India launch prices converted at 1 INR = {{ rate }} BDT.
+        Actual Bangladeshi retail prices may differ (import duty, VAT, used/older models).</p>
+    </section>
+  </main>
+
+  <script>
+    // Fill every field with its data-sample value (quick demo)
+    document.getElementById('fill-sample').onclick = () =>
+      document.querySelectorAll('[data-sample]').forEach(el => el.value = el.dataset.sample);
+    // Empty every field
+    document.getElementById('clear').onclick = () =>
+      document.querySelectorAll('#phone-form input, #phone-form select').forEach(el => el.value = '');
+  </script>
+</body>
+</html>
